@@ -1,0 +1,9 @@
+[Flatpak Ref]
+Title=Franko
+Name=org.franko_mail.Franko
+Branch=stable
+Url=https://packages.rellit.de/flatpak/
+SuggestRemoteName=rellit
+Homepage=https://franko-mail.org/
+RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+IsRuntime=false

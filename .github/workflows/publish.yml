@@ -36,7 +36,7 @@ jobs:
       - name: Werkzeuge
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends apt-utils rpm createrepo-c gpg
+          sudo apt-get install -y --no-install-recommends apt-utils rpm createrepo-c gpg flatpak ostree
       - name: Releases laden und prüfen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,6 +72,12 @@ jobs:
           mkdir public
           tar -xf artifact/artifact.tar -C public
           scripts/test.sh public
+      # Auf dem Runner selbst: Die Sandbox von Flatpak läuft in Containern nicht ohne Weiteres.
+      - name: Flatpak installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak
+          dbus-run-session scripts/test-flatpak.sh public
 
   deploy:
     name: Veröffentlichen
