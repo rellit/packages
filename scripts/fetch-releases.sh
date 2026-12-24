@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Lädt deb und rpm der zwei neuesten Versionen jedes Projekts nach OUT und prüft sie gegen die
+# Lädt deb, rpm und (wenn vorhanden) Flatpak-Bündel der zwei neuesten Versionen jedes Projekts
+# nach OUT und prüft sie gegen die
 # SHA256SUMS ihres Releases. Entwürfe, Vorabversionen und Releases ganz ohne Pakete bleiben außen
 # vor; fehlt nur ein Teil der Pakete oder stimmt eine Summe nicht, bricht alles ab.
 #
@@ -27,6 +28,10 @@ for project in strax franko; do
         if ! grep -qE '\.(deb|rpm)$' <<<"$assets"; then
             echo "$project $tag: keine Pakete, übersprungen"
             continue
+        fi
+        # Flatpak gibt es nicht für jedes Projekt; wenn, dann für beide Architekturen.
+        if grep -q '\.flatpak$' <<<"$assets"; then
+            files+=("$project-$v-linux-x86_64.flatpak" "$project-$v-linux-aarch64.flatpak")
         fi
         d="$work/$project-$v"
         mkdir "$d"

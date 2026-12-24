@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Baut das signierte apt- und dnf/zypper-Repository samt Startseite vollständig neu.
+# Baut das signierte apt-, dnf/zypper- und Flatpak-Repository samt Startseite vollständig neu.
 #
 #   GNUPGHOME=… scripts/build-repo.sh IN OUT
 #
-#   IN         Ordner mit .deb und .rpm (fetch-releases.sh)
+#   IN         Ordner mit .deb, .rpm und .flatpak (fetch-releases.sh)
 #   OUT        Zielordner, wird ersetzt
 #   GNUPGHOME  enthält genau den privaten Signierschlüssel
 #
 # Der Schlüssel muss zu rellit-packages.asc im Repo passen (Tests: PUBLIC_KEY=Datei).
-# Braucht apt-utils, rpm, createrepo-c, gpg.
+# Braucht apt-utils, rpm, createrepo-c, gpg; für Flatpak-Bündel flatpak und ostree.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -79,6 +79,26 @@ for a in x86_64 aarch64; do
     createrepo_c -q "$d"
     gpg --batch --yes -u "$FPR" --armor --detach-sign "$d/repodata/repomd.xml"
 done
+
+# Flatpak: nur die neueste Version. Der Import übernimmt den Commit aus dem Bündel unverändert,
+# jeder Lauf ergibt also denselben; neu ist nur die Signatur.
+if compgen -G "$in/*.flatpak" >/dev/null; then
+    f="$S/flatpak"
+    ostree init --repo="$f" --mode=archive-z2
+    sign=(--gpg-sign="$FPR" --gpg-homedir="$GNUPGHOME")
+    for p in $(cd "$in" && printf '%s\n' *.flatpak | sed 's/-[0-9].*//' | sort -u); do
+        for a in x86_64 aarch64; do
+            newest=$(printf '%s\n' "$in/$p"-*-linux-"$a".flatpak | sort -V | tail -n 1)
+            flatpak build-import-bundle "${sign[@]}" "$f" "$newest"
+        done
+        cp "$root/site/$p.flatpakref" "$S/"
+        # Die Datei bringt den öffentlichen Schlüssel mit, Flatpak fragt deshalb nicht danach.
+        echo "GPGKey=$(gpg --batch --yes --dearmor <"$public_key" | base64 -w0)" >>"$S/$p.flatpakref"
+    done
+    flatpak build-update-repo --title=rellit --default-branch=stable "${sign[@]}" "$f"
+    # Nur zum Bauen; veröffentlicht würden sie als leere Ordner.
+    rm -rf "$f/tmp" "$f/state"
+fi
 
 # Startseite
 versions=$(
