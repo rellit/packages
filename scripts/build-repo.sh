@@ -112,6 +112,12 @@ pretty=$(sed 's/..../& /g; s/ $//' <<<"$FPR")
 awk -v fpr="$pretty" -v versions="${versions//$'\n'/ }" \
     '{ gsub(/@FINGERPRINT@/, fpr); gsub(/@VERSIONS@/, versions); print }' \
     "$root/site/index.html" >"$S/index.html"
+# Den Abschnitt zu Flatpak nur zeigen, wenn es das Repository gibt.
+if [ -d "$S/flatpak" ]; then
+    sed -i '/^<!--\/\?flatpak-->$/d' "$S/index.html"
+else
+    sed -i '/^<!--flatpak-->$/,/^<!--\/flatpak-->$/d' "$S/index.html"
+fi
 
 if grep -rqs 'PRIVATE KEY' "$S"; then
     echo "::error::Privater Schlüssel im Ergebnis"

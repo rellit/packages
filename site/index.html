@@ -35,6 +35,11 @@ sudo dnf install franko</pre>
 <h3>openSUSE</h3>
 <pre>sudo zypper addrepo --refresh https://packages.rellit.de/rellit.repo
 sudo zypper install franko</pre>
+<!--flatpak-->
+<h3>Flatpak</h3>
+<p>Franko only, for any distribution. The runtime comes from Flathub.</p>
+<pre>flatpak install https://packages.rellit.de/franko.flatpakref</pre>
+<!--/flatpak-->
 <h3>Signing key</h3>
 <p>dnf and zypper ask you to confirm the key. Its fingerprint is:</p>
 <pre>@FINGERPRINT@</pre>
@@ -46,6 +51,11 @@ sudo rm /etc/apt/sources.list.d/rellit.sources /etc/apt/keyrings/rellit-packages
 sudo rm /etc/yum.repos.d/rellit.repo
 # openSUSE
 sudo zypper removerepo rellit</pre>
+<!--flatpak-->
+<pre># Flatpak
+flatpak uninstall org.franko_mail.Franko
+flatpak remote-delete rellit</pre>
+<!--/flatpak-->
 
 <section lang="de">
 <h2 id="de">Einrichten</h2>
@@ -62,6 +72,11 @@ sudo dnf install franko</pre>
 <h3>openSUSE</h3>
 <pre>sudo zypper addrepo --refresh https://packages.rellit.de/rellit.repo
 sudo zypper install franko</pre>
+<!--flatpak-->
+<h3>Flatpak</h3>
+<p>Nur Franko, für jede Distribution. Die Laufzeit kommt von Flathub.</p>
+<pre>flatpak install https://packages.rellit.de/franko.flatpakref</pre>
+<!--/flatpak-->
 <h3>Signierschlüssel</h3>
 <p>dnf und zypper fragen nach, ob du dem Schlüssel vertraust. Sein Fingerabdruck:</p>
 <pre>@FINGERPRINT@</pre>
@@ -73,6 +88,11 @@ sudo rm /etc/apt/sources.list.d/rellit.sources /etc/apt/keyrings/rellit-packages
 sudo rm /etc/yum.repos.d/rellit.repo
 # openSUSE
 sudo zypper removerepo rellit</pre>
+<!--flatpak-->
+<pre># Flatpak
+flatpak uninstall org.franko_mail.Franko
+flatpak remote-delete rellit</pre>
+<!--/flatpak-->
 </section>
 <footer><a href="https://github.com/rellit/packages">Source</a> · <a href="https://rellit.de/impressum/">Impressum</a> · <a href="https://rellit.de/datenschutz/">Datenschutz</a></footer>
 </body>
