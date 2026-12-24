@@ -1,0 +1,7 @@
+[rellit]
+name=rellit packages
+baseurl=https://packages.rellit.de/rpm/$basearch
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://packages.rellit.de/rellit-packages.asc

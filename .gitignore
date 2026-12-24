@@ -1,0 +1,8 @@
+# Pakete und das fertige Repository kommen nie ins Git, Schlüssel erst recht nicht.
+/out/
+/public/
+*.deb
+*.rpm
+*secret*
+*private*
+*.rev

@@ -1,0 +1,88 @@
+name: Publish
+
+# Baut das Paket-Repository aus den Releases von rellit/strax und rellit/franko vollständig neu,
+# prüft es in Containern und veröffentlicht es auf GitHub Pages (https://packages.rellit.de).
+#
+# Auslöser: repository_dispatch vom Typ „release“ (Job „packages“ in publish.yml von Strax und
+# Franko), von Hand, und einmal pro Woche als Sicherheitsnetz. Die Angaben im Dispatch dienen nur
+# der Anzeige; gebaut wird immer alles.
+#
+# Den privaten Schlüssel sieht nur der Job „build“ über das Environment „signing“ (nur main).
+# Einrichtung: EINRICHTUNG.md.
+run-name: "Publish ${{ github.event.client_payload.project }} ${{ github.event.client_payload.tag }}"
+
+on:
+  repository_dispatch:
+    types: [release]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+# Nacheinander, damit sich zwei Releases nicht überholen.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Bauen und signieren
+    runs-on: ubuntu-24.04
+    environment: signing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils rpm createrepo-c gpg
+      - name: Releases laden und prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/fetch-releases.sh out
+      - name: Repository bauen und signieren
+        env:
+          PACKAGES_GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
+        run: |
+          if [ -z "$PACKAGES_GPG_KEY" ]; then
+            echo "::error::Secret PACKAGES_GPG_KEY fehlt im Environment „signing“ (EINRICHTUNG.md)"
+            exit 1
+          fi
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill all; rm -rf "$GNUPGHOME"' EXIT
+          gpg --batch --quiet --import <<<"$PACKAGES_GPG_KEY"
+          unset PACKAGES_GPG_KEY
+          scripts/build-repo.sh out public
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: public
+
+  test:
+    name: In Containern installieren
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: artifact
+      - run: |
+          mkdir public
+          tar -xf artifact/artifact.tar -C public
+          scripts/test.sh public
+
+  deploy:
+    name: Veröffentlichen
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

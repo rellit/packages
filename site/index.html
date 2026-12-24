@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rellit packages – Strax and Franko for Linux</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --fg: #1c1f23; --muted: #5b636d; --box: #f3f5f7; --link: #0b5cad; }
+@media (prefers-color-scheme: dark) { :root { --bg: #16181b; --fg: #e6e8ea; --muted: #a0a8b1; --box: #22262b; --link: #7db7f0; } }
+body { margin: 0 auto; max-width: 44rem; padding: 2rem 1.25rem 4rem; background: var(--bg); color: var(--fg); font: 1rem/1.6 system-ui, sans-serif; }
+h1 { font-size: 1.6rem; } h2 { margin-top: 2.5rem; } h3 { margin-bottom: .25rem; }
+a { color: var(--link); }
+pre { overflow-x: auto; padding: .8rem 1rem; border-radius: 6px; background: var(--box); font-size: .875rem; }
+code { overflow-wrap: anywhere; }
+footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>rellit packages</h1>
+<p>Signed apt and rpm repository for <a href="https://strax-edit.dev">Strax</a> (text editor) and <a href="https://franko-mail.org">Franko</a> (mail client), x86_64 and ARM64. <a href="#de" hreflang="de" lang="de">Auf Deutsch</a></p>
+<p>Available now:</p>
+<ul>@VERSIONS@</ul>
+
+<h2 id="en">Set up</h2>
+<p>Replace <code>franko</code> with <code>strax</code> for the text editor. Updates then arrive with your normal system updates. Minimum: glibc 2.35 (Ubuntu 22.04, Debian 12, current Fedora and openSUSE).</p>
+<h3>Debian, Ubuntu, Linux Mint</h3>
+<pre>sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/rellit-packages.asc https://packages.rellit.de/rellit-packages.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/rellit.sources https://packages.rellit.de/rellit.sources
+sudo apt update
+sudo apt install franko</pre>
+<h3>Fedora</h3>
+<pre>sudo curl -fsSLo /etc/yum.repos.d/rellit.repo https://packages.rellit.de/rellit.repo
+sudo dnf install franko</pre>
+<h3>openSUSE</h3>
+<pre>sudo zypper addrepo https://packages.rellit.de/rellit.repo
+sudo zypper install franko</pre>
+<h3>Signing key</h3>
+<p>dnf and zypper ask you to confirm the key. Its fingerprint is:</p>
+<pre>@FINGERPRINT@</pre>
+<p>The <code>.rpm</code> files here carry a signature, so their checksums differ from the files on the GitHub releases. The <code>.deb</code> files are identical.</p>
+<h3>Remove the repository</h3>
+<pre># Debian, Ubuntu, Linux Mint
+sudo rm /etc/apt/sources.list.d/rellit.sources /etc/apt/keyrings/rellit-packages.asc
+# Fedora
+sudo rm /etc/yum.repos.d/rellit.repo
+# openSUSE
+sudo zypper removerepo rellit</pre>
+
+<section lang="de">
+<h2 id="de">Einrichten</h2>
+<p>Für den Texteditor <code>franko</code> durch <code>strax</code> ersetzen. Updates kommen danach mit den normalen Systemupdates. Mindestens nötig: glibc 2.35 (Ubuntu 22.04, Debian 12, aktuelles Fedora und openSUSE).</p>
+<h3>Debian, Ubuntu, Linux Mint</h3>
+<pre>sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/rellit-packages.asc https://packages.rellit.de/rellit-packages.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/rellit.sources https://packages.rellit.de/rellit.sources
+sudo apt update
+sudo apt install franko</pre>
+<h3>Fedora</h3>
+<pre>sudo curl -fsSLo /etc/yum.repos.d/rellit.repo https://packages.rellit.de/rellit.repo
+sudo dnf install franko</pre>
+<h3>openSUSE</h3>
+<pre>sudo zypper addrepo https://packages.rellit.de/rellit.repo
+sudo zypper install franko</pre>
+<h3>Signierschlüssel</h3>
+<p>dnf und zypper fragen nach, ob du dem Schlüssel vertraust. Sein Fingerabdruck:</p>
+<pre>@FINGERPRINT@</pre>
+<p>Die <code>.rpm</code>-Dateien tragen hier eine Signatur, ihre Prüfsummen weichen deshalb von denen der GitHub-Releases ab. Die <code>.deb</code>-Dateien sind identisch.</p>
+<h3>Repository entfernen</h3>
+<pre># Debian, Ubuntu, Linux Mint
+sudo rm /etc/apt/sources.list.d/rellit.sources /etc/apt/keyrings/rellit-packages.asc
+# Fedora
+sudo rm /etc/yum.repos.d/rellit.repo
+# openSUSE
+sudo zypper removerepo rellit</pre>
+</section>
+<footer><a href="https://github.com/rellit/packages">Source</a> · <a href="https://rellit.de/impressum/">Impressum</a> · <a href="https://rellit.de/datenschutz/">Datenschutz</a></footer>
+</body>
+</html>
